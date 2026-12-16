@@ -1,19 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import WebcamFeed from "./components/WebcamFeed";
 import Timer from "./components/Timer";
 import Tasks from "./components/Tasks";
 import Notifications from "./components/Notifications";
 import Quote from "./components/Quote";
 import MetamorphosisCircle from "./components/MetamorphosisCircle";
-import { getConfig } from "./config/env";
+
+const DEFAULT_FOCUS_MINUTES = 25;
+const NOTIFICATION_TIMEOUT_MS = 4000;
 
 /*
   Main application component. Coordinates layout panels, connects timer progress
   to the central MetamorphosisCircle, and routes AI/timer alerts to Notifications.
 */
-function App({ initialMinutes }) {
-  const config = useMemo(() => getConfig(), []);
-  const effectiveMinutes = initialMinutes ?? config.defaultFocusMinutes;
+function App({ initialMinutes = DEFAULT_FOCUS_MINUTES }) {
+  const effectiveMinutes = initialMinutes;
 
   const [progress, setProgress] = useState(0);
   const [messages, setMessages] = useState([]);
@@ -45,10 +46,10 @@ function App({ initialMinutes }) {
 
       const timeoutId = setTimeout(() => {
         dismissNotification(id);
-      }, config.notificationTimeoutMs);
+      }, NOTIFICATION_TIMEOUT_MS);
       timersRef.current.set(id, timeoutId);
     },
-    [config.notificationTimeoutMs, dismissNotification]
+    [dismissNotification]
   );
 
   useEffect(() => {
@@ -68,13 +69,7 @@ function App({ initialMinutes }) {
 
   return (
     <div className="app-container" id="main-content">
-      <WebcamFeed
-        className="top-left"
-        onNotify={pushNotification}
-        headTurnThreshold={config.headTurnThreshold}
-        eyeClosedThreshold={config.eyeClosedThreshold}
-        analysisIntervalMs={config.analysisIntervalMs}
-      />
+      <WebcamFeed className="top-left" onNotify={pushNotification} />
       <Timer
         className="top-right"
         initialMinutes={effectiveMinutes}
