@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+kaggle.json
+
+# Logs & caches
+*.log
+npm-debug.log*
+.eslintcache
+.cache/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+
+# Temp capture files
+assets/_*
+*.tmp
