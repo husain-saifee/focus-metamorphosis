@@ -1,68 +1,151 @@
-import React, { useState, useRef } from "react";
-import MetamorphosisCircle from "./MetamorphosisCircle";
+import React, { useEffect, useState } from "react";
+
+const MIN_MINUTES = 1;
+const MAX_MINUTES = 180;
+
+function clampMinutes(value) {
+  const num = Number(value);
+  return Number.isInteger(num) && num >= MIN_MINUTES && num <= MAX_MINUTES
+    ? num
+    : 25;
+}
 
 /*
-  Timer component: shows start/edit/restart buttons and the countdown.
-  When running, it displays MetamorphosisCircle with progress.
+  Timer component: provides start, pause, reset, and validated duration editing.
+  Reports normalized [0, 1] progress and completion events to parent components.
 */
-export default function Timer() {
-  const [duration, setDuration] = useState(25 * 60); // default 25 minutes
-  const [remaining, setRemaining] = useState(duration);
+export default function Timer({
+  className = "",
+  initialMinutes = 25,
+  onProgressChange,
+  onComplete,
+}) {
+  const safeInitialSeconds = clampMinutes(initialMinutes) * 60;
+  const [duration, setDuration] = useState(safeInitialSeconds);
+  const [remaining, setRemaining] = useState(safeInitialSeconds);
   const [running, setRunning] = useState(false);
-  const timerRef = useRef(null);
+  const [editing, setEditing] = useState(false);
+  const [draftMinutes, setDraftMinutes] = useState(
+    String(safeInitialSeconds / 60)
+  );
+  const [editError, setEditError] = useState("");
+
+  useEffect(() => {
+    if (!running) {
+      return undefined;
+    }
+    const id = setInterval(() => {
+      setRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [running]);
+
+  useEffect(() => {
+    if (running && remaining === 0) {
+      setRunning(false);
+      onComplete?.();
+    }
+  }, [running, remaining, onComplete]);
+
+  useEffect(() => {
+    const progress = duration > 0 ? 1 - remaining / duration : 0;
+    onProgressChange?.(Math.min(1, Math.max(0, progress)));
+  }, [remaining, duration, onProgressChange]);
 
   function startTimer() {
+    if (remaining === 0) {
+      setRemaining(duration);
+    }
+    setEditing(false);
+    setEditError("");
     setRunning(true);
-    timerRef.current = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerRef.current);
-          setRunning(false);
-          // Trigger session complete (e.g., show congratulations)
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
   }
-  function stopTimer() {
-    clearInterval(timerRef.current);
+
+  function pauseTimer() {
+    setRunning(false);
+  }
+
+  function resetTimer() {
     setRunning(false);
     setRemaining(duration);
   }
-  function editTimer(newMinutes) {
-    clearInterval(timerRef.current);
+
+  function openEditor() {
     setRunning(false);
-    const secs = newMinutes * 60;
-    setDuration(secs);
-    setRemaining(secs);
+    setDraftMinutes(String(Math.round(duration / 60)));
+    setEditError("");
+    setEditing(true);
   }
 
-  // Format remaining time as MM:SS
+  function handleSaveDuration(event) {
+    event.preventDefault();
+    const parsed = Number(draftMinutes.trim());
+    if (
+      !Number.isInteger(parsed) ||
+      parsed < MIN_MINUTES ||
+      parsed > MAX_MINUTES
+    ) {
+      setEditError(
+        `Enter a duration between ${MIN_MINUTES} and ${MAX_MINUTES} minutes.`
+      );
+      return;
+    }
+    const secs = parsed * 60;
+    setRunning(false);
+    setDuration(secs);
+    setRemaining(secs);
+    setEditError("");
+    setEditing(false);
+  }
+
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;
   const timeString = `${minutes}:${seconds.toString().padStart(2, "0")}`;
 
   return (
-    <div className="timer-panel">
-      <div className="timer-display">{timeString}</div>
-      {!running ? (
-        <>
-          <button onClick={startTimer}>▶️</button>
-          <button
-            onClick={() => {
-              const newMin = prompt("Set minutes:", minutes);
-              if (newMin) editTimer(Number(newMin));
-            }}
-          >
-            ✏️
+    <div className={`timer-panel ${className}`.trim()}>
+      <div className="timer-display" aria-live="off">
+        {timeString}
+      </div>
+      <div className="timer-controls">
+        {!running ? (
+          <button type="button" onClick={startTimer} aria-label="Start timer">
+            ▶️
           </button>
-        </>
-      ) : (
-        <button onClick={stopTimer}>🔄</button>
+        ) : (
+          <button type="button" onClick={pauseTimer} aria-label="Pause timer">
+            ⏸️
+          </button>
+        )}
+        <button type="button" onClick={resetTimer} aria-label="Reset timer">
+          🔄
+        </button>
+        <button type="button" onClick={openEditor} aria-label="Edit duration">
+          ✏️
+        </button>
+      </div>
+      {editing && (
+        <form className="timer-editor" noValidate onSubmit={handleSaveDuration}>
+          <label htmlFor="timer-minutes-input">Minutes</label>
+          <input
+            id="timer-minutes-input"
+            type="number"
+            min={MIN_MINUTES}
+            max={MAX_MINUTES}
+            value={draftMinutes}
+            onChange={(e) => setDraftMinutes(e.target.value)}
+          />
+          <button type="submit">Save</button>
+          <button type="button" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+          {editError && (
+            <div className="form-error" role="alert">
+              {editError}
+            </div>
+          )}
+        </form>
       )}
-      {/* The circular progress meter */}
-      <MetamorphosisCircle progress={1 - remaining / duration} />
     </div>
   );
 }
