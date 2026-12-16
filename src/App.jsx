@@ -10,12 +10,10 @@ const DEFAULT_FOCUS_MINUTES = 25;
 const NOTIFICATION_TIMEOUT_MS = 4000;
 
 /*
-  Main application component. Coordinates layout panels, connects timer progress
-  to the central MetamorphosisCircle, and routes AI/timer alerts to Notifications.
+  Main application shell. Presents a calm, centered focus sanctuary with opt-in
+  webcam attention monitoring, synchronized metamorphosis ring, tasks, and toasts.
 */
 function App({ initialMinutes = DEFAULT_FOCUS_MINUTES }) {
-  const effectiveMinutes = initialMinutes;
-
   const [progress, setProgress] = useState(0);
   const [messages, setMessages] = useState([]);
   const nextIdRef = useRef(1);
@@ -68,22 +66,30 @@ function App({ initialMinutes = DEFAULT_FOCUS_MINUTES }) {
   }, [pushNotification]);
 
   return (
-    <div className="app-container" id="main-content">
-      <WebcamFeed className="top-left" onNotify={pushNotification} />
-      <Timer
-        className="top-right"
-        initialMinutes={effectiveMinutes}
-        onProgressChange={setProgress}
-        onComplete={handleTimerComplete}
-      />
-      <Tasks className="bottom-left" />
-      <Quote className="bottom-center" />
-      <Notifications
-        className="bottom-right"
-        messages={messages}
-        onDismiss={dismissNotification}
-      />
-      <MetamorphosisCircle className="center" progress={progress} />
+    <div className="app-shell" id="main-content">
+      <header className="top-bar">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">FocusMetamorphosis</span>
+        </div>
+        <WebcamFeed autoStart={false} onNotify={pushNotification} />
+      </header>
+
+      <main className="sanctuary">
+        <section className="focus-stage" aria-label="Focus session">
+          <MetamorphosisCircle progress={progress} />
+          <Timer
+            initialMinutes={initialMinutes}
+            onProgressChange={setProgress}
+            onComplete={handleTimerComplete}
+          />
+        </section>
+
+        <Quote />
+        <Tasks />
+      </main>
+
+      <Notifications messages={messages} onDismiss={dismissNotification} />
     </div>
   );
 }

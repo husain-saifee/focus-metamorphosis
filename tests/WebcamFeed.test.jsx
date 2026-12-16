@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import WebcamFeed from "../src/components/WebcamFeed";
 
 jest.mock("@tensorflow/tfjs-backend-webgl", () => ({}));
@@ -84,6 +84,22 @@ describe("WebcamFeed", () => {
     await waitFor(() => {
       expect(disposeDetector).toHaveBeenCalled();
     });
+  });
+
+  test("stays idle without requesting webcam when autoStart is false until enabled", async () => {
+    const getUserMedia = jest.fn().mockRejectedValue(new Error("Denied"));
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      writable: true,
+      value: { getUserMedia },
+    });
+
+    render(<WebcamFeed autoStart={false} />);
+    expect(screen.getByText(/camera off/i)).toBeInTheDocument();
+    expect(getUserMedia).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /enable camera/i }));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
   });
 
   test("does not restart camera when onNotify callback identity changes", async () => {

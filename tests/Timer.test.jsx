@@ -74,6 +74,20 @@ describe("Timer", () => {
     expect(screen.getByText("10:00")).toBeInTheDocument();
   });
 
+  test("supports quick duration presets and Escape to cancel editing", () => {
+    render(<Timer />);
+    fireEvent.click(screen.getByRole("button", { name: /edit duration/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: "45m" }));
+    expect(screen.getByText("45:00")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /edit duration/i }));
+    const input = screen.getByLabelText(/minutes/i);
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByLabelText(/minutes/i)).not.toBeInTheDocument();
+    expect(screen.getByText("45:00")).toBeInTheDocument();
+  });
+
   test("clears running interval on unmount without errors", () => {
     const { unmount } = render(<Timer initialMinutes={1} />);
     fireEvent.click(screen.getByRole("button", { name: /start timer/i }));

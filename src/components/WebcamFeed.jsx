@@ -4,16 +4,16 @@ import "@tensorflow/tfjs-backend-webgl";
 import { analyzeFaceFocus } from "../utils/focusDetector";
 
 const STATUS_LABELS = {
-  idle: "Camera paused",
+  idle: "Camera off",
   initializing: "Starting camera...",
-  ready: "Loading AI model...",
+  ready: "Loading AI...",
   focused: "Focused",
   away: "Looking away",
   drowsy: "Eyes closed",
   absent: "No face detected",
   unavailable: "Camera unavailable",
   denied: "Camera permission denied",
-  "model-error": "AI model unavailable (camera active)",
+  "model-error": "AI unavailable",
 };
 
 async function defaultCreateDetector() {
@@ -28,8 +28,8 @@ async function defaultCreateDetector() {
 }
 
 /*
-  Shows webcam video and runs TensorFlow.js face landmark detection to monitor focus.
-  Handles missing/denied camera permissions gracefully and releases tracks on unmount.
+  Opt-in webcam focus monitor using TensorFlow.js face landmarks.
+  Stays quiet when disabled so the workspace remains uncluttered.
 */
 export default function WebcamFeed({
   className = "",
@@ -168,7 +168,7 @@ export default function WebcamFeed({
             badStreakRef.current = 0;
           }
         } catch {
-          // Ignore transient frame estimation errors during video teardown
+          // Ignore transient frame estimation errors during teardown
         }
       }, analysisIntervalMs);
     }
@@ -189,29 +189,40 @@ export default function WebcamFeed({
   }, [enabled, analysisIntervalMs, headTurnThreshold, eyeClosedThreshold]);
 
   const statusLabel = STATUS_LABELS[status] || status;
+  const showVideo =
+    enabled && status !== "unavailable" && status !== "denied";
+  const toggleLabel = !enabled
+    ? "Enable Camera"
+    : status === "unavailable" || status === "denied"
+      ? "Turn Off"
+      : "Pause Camera";
 
   return (
     <div className={`webcam-feed ${className}`.trim()}>
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        playsInline
-        width={200}
-        height={150}
-      />
-      <div className="webcam-footer">
+      <div className="webcam-pill">
+        <span className={`status-dot dot-${status}`} aria-hidden="true" />
         <span className={`webcam-status status-${status}`} role="status">
           {statusLabel}
         </span>
         <button
           type="button"
-          className="webcam-toggle-btn"
+          className="btn btn-chip webcam-toggle-btn"
           onClick={() => setEnabled((prev) => !prev)}
         >
-          {enabled ? "Pause Camera" : "Enable Camera"}
+          {toggleLabel}
         </button>
       </div>
+      {showVideo && (
+        <video
+          ref={videoRef}
+          className="webcam-preview"
+          autoPlay
+          muted
+          playsInline
+          width={160}
+          height={120}
+        />
+      )}
     </div>
   );
 }

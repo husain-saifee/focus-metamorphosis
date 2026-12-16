@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 
 const MIN_MINUTES = 1;
 const MAX_MINUTES = 180;
+const PRESET_MINUTES = [15, 25, 45];
 
 function clampMinutes(value) {
   const num = Number(value);
@@ -11,8 +12,7 @@ function clampMinutes(value) {
 }
 
 /*
-  Timer component: provides start, pause, reset, and validated duration editing.
-  Reports normalized [0, 1] progress and completion events to parent components.
+  Calm countdown timer with start/pause/reset, preset durations, and inline custom editor.
 */
 export default function Timer({
   className = "",
@@ -70,11 +70,21 @@ export default function Timer({
     setRemaining(duration);
   }
 
+  function applyMinutes(mins) {
+    const secs = mins * 60;
+    setRunning(false);
+    setDuration(secs);
+    setRemaining(secs);
+    setDraftMinutes(String(mins));
+    setEditError("");
+    setEditing(false);
+  }
+
   function openEditor() {
     setRunning(false);
     setDraftMinutes(String(Math.round(duration / 60)));
     setEditError("");
-    setEditing(true);
+    setEditing((prev) => !prev);
   }
 
   function handleSaveDuration(event) {
@@ -90,55 +100,115 @@ export default function Timer({
       );
       return;
     }
-    const secs = parsed * 60;
-    setRunning(false);
-    setDuration(secs);
-    setRemaining(secs);
-    setEditError("");
-    setEditing(false);
+    applyMinutes(parsed);
+  }
+
+  function handleEditorKeyDown(event) {
+    if (event.key === "Escape") {
+      setEditError("");
+      setEditing(false);
+    }
   }
 
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;
   const timeString = `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  const isPausedMidSession = !running && remaining > 0 && remaining < duration;
+  const durationMinutes = Math.round(duration / 60);
 
   return (
     <div className={`timer-panel ${className}`.trim()}>
       <div className="timer-display" aria-live="off">
         {timeString}
       </div>
+
       <div className="timer-controls">
         {!running ? (
-          <button type="button" onClick={startTimer} aria-label="Start timer">
-            ▶️
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={startTimer}
+            aria-label="Start timer"
+          >
+            {isPausedMidSession ? "Resume" : "Start Focus"}
           </button>
         ) : (
-          <button type="button" onClick={pauseTimer} aria-label="Pause timer">
-            ⏸️
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={pauseTimer}
+            aria-label="Pause timer"
+          >
+            Pause
           </button>
         )}
-        <button type="button" onClick={resetTimer} aria-label="Reset timer">
-          🔄
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={resetTimer}
+          aria-label="Reset timer"
+        >
+          Reset
         </button>
-        <button type="button" onClick={openEditor} aria-label="Edit duration">
-          ✏️
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={openEditor}
+          aria-label="Edit duration"
+          aria-expanded={editing}
+        >
+          {durationMinutes}m
         </button>
       </div>
+
       {editing && (
-        <form className="timer-editor" noValidate onSubmit={handleSaveDuration}>
-          <label htmlFor="timer-minutes-input">Minutes</label>
-          <input
-            id="timer-minutes-input"
-            type="number"
-            min={MIN_MINUTES}
-            max={MAX_MINUTES}
-            value={draftMinutes}
-            onChange={(e) => setDraftMinutes(e.target.value)}
-          />
-          <button type="submit">Save</button>
-          <button type="button" onClick={() => setEditing(false)}>
-            Cancel
-          </button>
+        <form
+          className="timer-editor"
+          noValidate
+          onSubmit={handleSaveDuration}
+          onKeyDown={handleEditorKeyDown}
+        >
+          <div className="timer-presets" role="group" aria-label="Quick presets">
+            {PRESET_MINUTES.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                className={`btn btn-chip ${
+                  durationMinutes === preset ? "is-active" : ""
+                }`.trim()}
+                onClick={() => applyMinutes(preset)}
+              >
+                {preset}m
+              </button>
+            ))}
+          </div>
+
+          <div className="timer-custom-row">
+            <label htmlFor="timer-minutes-input">Minutes</label>
+            <input
+              id="timer-minutes-input"
+              type="number"
+              className="timer-minutes-input"
+              min={MIN_MINUTES}
+              max={MAX_MINUTES}
+              value={draftMinutes}
+              onChange={(e) => setDraftMinutes(e.target.value)}
+            />
+            <button type="submit" className="btn btn-secondary">
+              Save
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                setEditError("");
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+
           {editError && (
             <div className="form-error" role="alert">
               {editError}

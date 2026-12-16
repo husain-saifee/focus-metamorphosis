@@ -11,6 +11,7 @@ describe("App integration", () => {
   const originalMediaDevices = navigator.mediaDevices;
 
   beforeEach(() => {
+    localStorage.clear();
     jest.useFakeTimers();
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
@@ -28,15 +29,19 @@ describe("App integration", () => {
     });
   });
 
-  test("renders all layout panels with single centerpiece progress circle and deterministic quote", () => {
+  test("renders calm sanctuary layout with single progress circle, deterministic quote, and opt-in camera", () => {
     const { container } = render(<App />);
 
-    expect(container.querySelector(".webcam-feed.top-left")).toBeInTheDocument();
-    expect(container.querySelector(".timer-panel.top-right")).toBeInTheDocument();
-    expect(container.querySelector(".tasks-panel.bottom-left")).toBeInTheDocument();
-    expect(container.querySelector(".quote.bottom-center")).toBeInTheDocument();
-    expect(container.querySelector(".notifications.bottom-right")).toBeInTheDocument();
-    expect(container.querySelector(".metamorphosis-circle.center")).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(screen.getByText("FocusMetamorphosis")).toBeInTheDocument();
+    expect(screen.getByText(/camera off/i)).toBeInTheDocument();
+    expect(container.querySelector(".webcam-feed")).toBeInTheDocument();
+    expect(container.querySelector(".timer-panel")).toBeInTheDocument();
+    expect(container.querySelector(".tasks-panel")).toBeInTheDocument();
+    expect(container.querySelector(".quote")).toBeInTheDocument();
+    expect(container.querySelector(".notifications")).toBeInTheDocument();
+    expect(container.querySelector(".metamorphosis-circle")).toBeInTheDocument();
 
     expect(screen.getAllByRole("progressbar")).toHaveLength(1);
     expect(screen.getByText(/Tasks/i)).toBeInTheDocument();
@@ -75,7 +80,7 @@ describe("App integration", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("surfaces webcam permission denial warnings in Notifications", async () => {
+  test("surfaces webcam permission denial warnings in Notifications when user enables camera", async () => {
     jest.useRealTimers();
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
@@ -88,6 +93,7 @@ describe("App integration", () => {
     });
 
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /enable camera/i }));
     await waitFor(() => {
       expect(
         screen.getByText(/camera permission denied\. enable camera access/i)

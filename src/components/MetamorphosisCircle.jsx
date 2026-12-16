@@ -4,7 +4,7 @@ import caterpillarImg from "../assets/caterpillar.png";
 import chrysalisImg from "../assets/chrysalis.png";
 import butterflyImg from "../assets/butterfly.png";
 
-const RING_RADIUS = 88;
+const RING_RADIUS = 96;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function getStage(progress) {
@@ -21,7 +21,7 @@ function getStage(progress) {
 }
 
 /*
-  Renders a circular SVG progress ring with metamorphosis stage artwork.
+  Renders a serene circular SVG progress ring with metamorphosis stage artwork.
   `progress` is clamped to [0, 1].
 */
 export default function MetamorphosisCircle({ progress = 0, className = "" }) {
@@ -43,28 +43,28 @@ export default function MetamorphosisCircle({ progress = 0, className = "" }) {
     >
       <svg
         className="progress-ring-svg"
-        viewBox="0 0 200 200"
+        viewBox="0 0 220 220"
         aria-hidden="true"
       >
         <circle
           className="progress-track"
-          cx="100"
-          cy="100"
+          cx="110"
+          cy="110"
           r={RING_RADIUS}
           fill="none"
-          strokeWidth="10"
+          strokeWidth="8"
         />
         <circle
           className="progress-arc"
-          cx="100"
-          cy="100"
+          cx="110"
+          cy="110"
           r={RING_RADIUS}
           fill="none"
-          strokeWidth="10"
+          strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={RING_CIRCUMFERENCE}
           strokeDashoffset={strokeDashoffset}
-          transform="rotate(-90 100 100)"
+          transform="rotate(-90 110 110)"
         />
       </svg>
       <img src={stage.src} alt={stage.alt} className="stage-image" />
