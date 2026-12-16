@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 /*
-  Displays a random motivational quote.  Could cycle every minute or per session.
-  Quotes are hardcoded for demo.
+  Displays motivational quotes deterministically and lets the user cycle to the next quote.
 */
-const QUOTES = [
+export const QUOTES = [
   "Focus on the journey, not the destination.",
   "Success starts with self-discipline.",
   "The future belongs to those who learn more skills.",
@@ -12,12 +11,29 @@ const QUOTES = [
   "Stay hungry, stay foolish.",
 ];
 
-export default function Quote() {
-  const [quote, setQuote] = useState(QUOTES[0]);
-  useEffect(() => {
-    const i = Math.floor(Math.random() * QUOTES.length);
-    setQuote(QUOTES[i]);
-  }, []);
+export default function Quote({ className = "", initialIndex = 0 }) {
+  const safeStart =
+    Number.isInteger(initialIndex) && initialIndex >= 0
+      ? initialIndex % QUOTES.length
+      : 0;
+  const [index, setIndex] = useState(safeStart);
 
-  return <div className="quote">“{quote}”</div>;
+  function nextQuote() {
+    setIndex((prev) => (prev + 1) % QUOTES.length);
+  }
+
+  return (
+    <div className={`quote ${className}`.trim()}>
+      <span className="quote-text">“{QUOTES[index]}”</span>
+      <button
+        type="button"
+        className="quote-next-btn"
+        onClick={nextQuote}
+        aria-label="Next quote"
+        title="Next quote"
+      >
+        ↻
+      </button>
+    </div>
+  );
 }
