@@ -1,5 +1,6 @@
 {
   "env": { "browser": true, "es2021": true, "jest": true, "node": true },
+  "globals": { "__APP_ENV__": "readonly" },
   "extends": ["eslint:recommended", "plugin:react/recommended", "prettier"],
   "parserOptions": {
     "ecmaVersion": "latest",
