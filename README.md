@@ -10,6 +10,7 @@
 <p>A calm, uncluttered React focus timer pairing a 4-stage metamorphosis progress ring with persistent tasks and opt-in TensorFlow.js attention tracking.</p>
 
 <p>
+  <a href="https://github.com/husain-saifee/focus-metamorphosis/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/husain-saifee/focus-metamorphosis/ci.yml?branch=main&style=flat-square&color=2f6f55&label=CI" alt="CI Status" /></a>
   <a href="https://github.com/husain-saifee/focus-metamorphosis/blob/main/LICENSE"><img src="https://img.shields.io/github/license/husain-saifee/focus-metamorphosis?style=flat-square&color=2f6f55" alt="MIT License" /></a>
   <a href="https://github.com/husain-saifee/focus-metamorphosis/commits/main"><img src="https://img.shields.io/github/last-commit/husain-saifee/focus-metamorphosis?style=flat-square&color=2f6f55" alt="Last Commit" /></a>
   <a href="https://github.com/husain-saifee/focus-metamorphosis"><img src="https://img.shields.io/github/repo-size/husain-saifee/focus-metamorphosis?style=flat-square&color=2f6f55" alt="Repo Size" /></a>
