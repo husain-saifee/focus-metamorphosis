@@ -1,7 +1,7 @@
 {
-  "name": "metamorphosis-hackathon",
+  "name": "focus-metamorphosis",
   "version": "1.0.0",
-  "description": "A React website template for hackathon with AI, timer, tasks, and motivational features.",
+  "description": "Calm React focus timer with a 4-stage metamorphosis progress ring, persistent task list, and opt-in TensorFlow.js webcam attention tracking.",
   "main": "src/index.jsx",
   "scripts": {
     "dev": "vite",
@@ -13,13 +13,18 @@
   "keywords": [
     "react",
     "vite",
-    "hackathon",
-    "ai",
-    "timer",
-    "tasks"
+    "pomodoro",
+    "focus-timer",
+    "tensorflowjs",
+    "face-landmarks",
+    "productivity"
   ],
-  "author": "",
+  "author": "husain-saifee",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/husain-saifee/focus-metamorphosis.git"
+  },
   "dependencies": {
     "@mediapipe/face_mesh": "0.4.1633559619",
     "@tensorflow-models/face-detection": "1.0.3",

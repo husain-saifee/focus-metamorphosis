@@ -1,0 +1,18 @@
+name: Feature Request
+description: Suggest an improvement that preserves a calm, low-clutter focus flow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or focus goal
+      description: What focus workflow would this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
